@@ -1,1 +1,84 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>CGroup Requests</title>
+  <style>
+    body { max-width: 700px; margin: 40px auto; font-family: Arial, sans-serif; }
+    label { display:block; margin-top: 12px; }
+    input, select, textarea { width:100%; padding:8px; margin-top:6px; box-sizing: border-box; }
+    button { margin-top:16px; padding:10px 14px; cursor: pointer; }
+    #msg { margin-top:12px; }
+  </style>
+</head>
+<body>
+
+<h2>CGroup Submission</h2>
+
+<label>
+  Name
+  <input id="name" placeholder="Your name">
+</label>
+
+<label>
+  Type
+  <select id="type">
+    <option value="suggestion">Suggestion</option>
+    <option value="start_request">Request to start CGroup</option>
+  </select>
+</label>
+
+<label>
+  Title
+  <input id="title" placeholder="Short title">
+</label>
+
+<label>
+  Details
+  <textarea id="details" rows="7" placeholder="Describe the idea or request"></textarea>
+</label>
+
+<button onclick="send()">Submit</button>
+
+<div id="msg"></div>
+
+<script>
+const API_URL = "PASTE_WORKER_URL_HERE";
+
+async function send() {
+  const msg = document.getElementById("msg");
+  msg.textContent = "Submitting...";
+
+  const data = {
+    name: document.getElementById("name").value,
+    type: document.getElementById("type").value,
+    title: document.getElementById("title").value,
+    details: document.getElementById("details").value
+  };
+
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    });
+
+    const out = await res.json();
+
+    if (out.ok) {
+      msg.textContent = "Submitted successfully.";
+      document.getElementById("name").value = "";
+      document.getElementById("title").value = "";
+      document.getElementById("details").value = "";
+    } else {
+      msg.textContent = "Error: " + out.error;
+    }
+  } catch (err) {
+    msg.textContent = "Network error.";
+  }
+}
+</script>
+
+</body>
+</html>
 
