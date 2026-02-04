@@ -43,18 +43,24 @@
 <div id="msg"></div>
 
 <script>
-const API_URL = "PASTE_WORKER_URL_HERE";
+const API_URL = "https://curly-surf-841f.jay-k-west.workers.dev";
 
 async function send() {
   const msg = document.getElementById("msg");
   msg.textContent = "Submitting...";
 
   const data = {
-    name: document.getElementById("name").value,
-    type: document.getElementById("type").value,
-    title: document.getElementById("title").value,
-    details: document.getElementById("details").value
+    name: document.getElementById("name").value.trim(),
+    type: document.getElementById("type").value.trim(),
+    title: document.getElementById("title").value.trim(),
+    details: document.getElementById("details").value.trim()
   };
+
+  // Basic client-side validation
+  if (!data.name || !data.type || !data.title || !data.details) {
+    msg.textContent = "Error: Please fill out all fields.";
+    return;
+  }
 
   try {
     const res = await fetch(API_URL, {
@@ -63,15 +69,16 @@ async function send() {
       body: JSON.stringify(data)
     });
 
-    const out = await res.json();
+    const out = await res.json().catch(() => ({}));
 
     if (out.ok) {
       msg.textContent = "Submitted successfully.";
       document.getElementById("name").value = "";
       document.getElementById("title").value = "";
       document.getElementById("details").value = "";
+      document.getElementById("type").value = "suggestion";
     } else {
-      msg.textContent = "Error: " + out.error;
+      msg.textContent = "Error: " + (out.error || "Unknown error");
     }
   } catch (err) {
     msg.textContent = "Network error.";
@@ -81,4 +88,3 @@ async function send() {
 
 </body>
 </html>
-
